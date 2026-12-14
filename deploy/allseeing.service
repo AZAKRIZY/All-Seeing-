@@ -1,0 +1,71 @@
+[Unit]
+Description=All-Seeing VPS monitoring agent
+Documentation=https://github.com/AZAKRIZY/All-Seeing-
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/allseeing serve --config /etc/allseeing/config.json
+Restart=on-failure
+RestartSec=5s
+
+# Identity: a dedicated user with no login. The socket group lets the SSH
+# bridge user connect; the docker group gives access to the Docker socket.
+User=allseeing-agent
+Group=allseeing-sock
+SupplementaryGroups=docker
+
+# Directories systemd creates and owns for the agent.
+RuntimeDirectory=allseeing
+RuntimeDirectoryMode=0750
+StateDirectory=allseeing
+StateDirectoryMode=0700
+LogsDirectory=allseeing
+LogsDirectoryMode=0750
+UMask=0027
+
+# The Postgres password, readable only by this service.
+LoadCredential=pgpassword:/etc/allseeing/pg_password
+
+# Sandbox
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RemoveIPC=yes
+KeyringMode=private
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+
+# Network: Unix sockets, plus IP only to reach Postgres on the local Docker
+# network. Everything else, including the internet, is blocked, so a
+# compromised agent can't send data out.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
+
+# Resource limits
+MemoryMax=256M
+TasksMax=64
+LimitNOFILE=1024
+
+[Install]
+WantedBy=multi-user.target

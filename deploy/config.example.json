@@ -1,0 +1,25 @@
+{
+  "socket": "/run/allseeing/agent.sock",
+  "allowed_peer_users": ["allseeing-ssh"],
+  "docker_socket": "/var/run/docker.sock",
+  "state_dir": "/var/lib/allseeing",
+  "audit_log": "/var/log/allseeing/audit.log",
+  "interval": "15s",
+  "retention": "72h",
+  "disks": ["/"],
+  "control": {
+    "allow_all": false,
+    "label": "allseeing.control",
+    "allow_names": [],
+    "deny_names": [],
+    "max_actions_per_minute": 10
+  },
+  "postgres": {
+    "enabled": true,
+    "container": "postgres",
+    "port": 5432,
+    "user": "allseeing",
+    "database": "postgres",
+    "password_file": "$CREDENTIALS_DIRECTORY/pgpassword"
+  }
+}

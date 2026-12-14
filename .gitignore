@@ -1,0 +1,5 @@
+/dist/
+*.test
+*.out
+.DS_Store
+/test/integration/bundle/
